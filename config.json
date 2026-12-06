@@ -1,0 +1,65 @@
+{
+  "llm": {
+    "provider": "openrouter"
+  },
+  "ollama": {
+    "base_url": "http://127.0.0.1:11434",
+    "model": "qwen2.5:1.5b",
+    "fallback_models": [
+      "qwen3:1.7b",
+      "qwen2.5:3b",
+      "qwen2.5:0.5b",
+      "llama3.2:1b"
+    ],
+    "num_ctx": 4096,
+    "temperature": 0.1,
+    "num_predict": 1024,
+    "keep_alive": "5m",
+    "timeout_seconds": 90
+  },
+  "openrouter": {
+    "base_url": "https://openrouter.ai/api/v1",
+    "model": "qwen/qwen3.8-flash",
+    "temperature": 0.1,
+    "max_tokens": 1500,
+    "timeout_seconds": 60,
+    "site_url": "http://127.0.0.1:8000",
+    "app_name": "Agentic Job Portal"
+  },
+  "search": {
+    "default_location": "Remote",
+    "results_limit": 15,
+    "exclude_easy_apply": true,
+    "resolve_external_urls": true,
+    "remote_only": false,
+    "hours_old": 168,
+    "max_resume_chars": 4500
+  },
+  "agent": {
+    "headless": false,
+    "max_form_pages": 10,
+    "fields_per_batch": 8,
+    "max_snapshot_chars": 6000,
+    "confidence_threshold": 0.65,
+    "enable_fast_alias_match": true,
+    "enable_semantic_navigation": true,
+    "auto_google_sso": true,
+    "smart_fill_from_resume": true,
+    "prompt_for_optional_unmatched": true,
+    "auto_advance_pages": true,
+    "pause_before_submit": true,
+    "page_transition_wait_seconds": 2.5,
+    "action_delay_ms": 250,
+    "capture_screenshot_on_review": true
+  },
+  "paths": {
+    "personal_info_file": "data/personal_info.json",
+    "applications_log_file": "data/applications_log.json",
+    "smart_resume_file": "data/smart_resume.json",
+    "uploads_dir": "data/uploads"
+  },
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8000
+  }
+}

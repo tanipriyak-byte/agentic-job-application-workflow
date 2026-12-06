@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acme Robotics Career Portal — Senior/Mid Software Engineer</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f3f5f9; color: #1e293b; margin: 0; padding: 32px 16px; }
+    .wrap { max-width: 680px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 28px; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08); }
+    .badge { display: inline-block; background: #e0edff; color: #1d4ed8; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+    h1 { margin: 10px 0 4px; font-size: 22px; }
+    .sub { color: #64748b; margin-bottom: 20px; font-size: 14px; }
+    .step-bar { display: flex; gap: 8px; margin-bottom: 22px; }
+    .step-pill { flex: 1; text-align: center; padding: 8px; border-radius: 8px; background: #f1f5f9; font-size: 13px; font-weight: 600; color: #64748b; }
+    .step-pill.active { background: #2563eb; color: #fff; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .field { margin-bottom: 16px; }
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    input[type="text"], input[type="email"], input[type="url"], select, textarea {
+      width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;
+    }
+    .radio-group { display: flex; gap: 16px; padding: 6px 0; }
+    .radio-group label { font-weight: 400; display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+    .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+    button { padding: 10px 18px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font-weight: 600; cursor: pointer; }
+    button.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+    button.submit-btn { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .review-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="badge">External Career Portal (Demo Multi-Page ATS)</span>
+    <h1>Software Engineer, AI Systems</h1>
+    <div class="sub">Acme Robotics Inc. • Remote (US) • Req #AR-2048</div>
+
+    <div class="step-bar">
+      <div class="step-pill active" id="pill-1">1. Basic Info</div>
+      <div class="step-pill" id="pill-2">2. Qualifications</div>
+      <div class="step-pill" id="pill-3">3. Review &amp; Submit</div>
+    </div>
+
+    <form id="demo-app-form" onsubmit="return false;">
+      <!-- Page 1 -->
+      <section class="page active" id="page-1">
+        <h2>Step 1: Contact &amp; Links</h2>
+        <div class="field">
+          <label for="first_name">First Name *</label>
+          <input id="first_name" type="text" required />
+        </div>
+        <div class="field">
+          <label for="last_name">Last Name *</label>
+          <input id="last_name" type="text" required />
+        </div>
+        <div class="field">
+          <label for="email">Email Address *</label>
+          <input id="email" type="email" required />
+        </div>
+        <div class="field">
+          <label for="phone">Phone Number *</label>
+          <input id="phone" type="text" required />
+        </div>
+        <div class="field">
+          <label for="linkedin">LinkedIn Profile URL</label>
+          <input id="linkedin" type="url" />
+        </div>
+        <div class="actions">
+          <button type="button" class="primary" onclick="goPage(2)">Next Step</button>
+        </div>
+      </section>
+
+      <!-- Page 2 -->
+      <section class="page" id="page-2">
+        <h2>Step 2: Eligibility &amp; Role Questions</h2>
+        <div class="field">
+          <label for="work_auth">Are you legally authorized to work in the United States? *</label>
+          <select id="work_auth" required>
+            <option value="">Select...</option>
+            <option value="Yes">Yes</option>
+            <option value="No">No</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sponsorship">Will you now or in the future require visa sponsorship? *</label>
+          <select id="sponsorship" required>
+            <option value="">Select...</option>
+            <option value="No">No</option>
+            <option value="Yes">Yes</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="salary">Expected Annual Compensation (USD) *</label>
+          <input id="salary" type="text" required />
+        </div>
+        <div class="field">
+          <label for="favorite_language">What is your primary programming language for backend systems? *</label>
+          <input id="favorite_language" type="text" required />
+        </div>
+        <div class="field">
+          <label for="security_clearance">Do you currently hold an active security clearance? *</label>
+          <input id="security_clearance" type="text" required />
+        </div>
+        <div class="actions">
+          <button type="button" onclick="goPage(1)">Back</button>
+          <button type="button" class="primary" onclick="goPage(3)">Save and Continue</button>
+        </div>
+      </section>
+
+      <!-- Page 3 -->
+      <section class="page" id="page-3">
+        <h2>Step 3: Final Declarations &amp; Submit</h2>
+        <div class="field">
+          <label for="hear_about">How did you hear about this position?</label>
+          <select id="hear_about">
+            <option value="">Select...</option>
+            <option value="LinkedIn">LinkedIn</option>
+            <option value="Company Website">Company Website</option>
+            <option value="Referral">Referral</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>
+            <input type="checkbox" id="consent_check" required />
+            I certify that all information provided in this application is true and complete. *
+          </label>
+        </div>
+        <div class="review-box" id="review-summary"></div>
+        <div class="actions">
+          <button type="button" onclick="goPage(2)">Back</button>
+          <button type="button" class="submit-btn" onclick="submitDemo()">Submit Application</button>
+        </div>
+      </section>
+
+      <!-- Confirmation -->
+      <section class="page" id="page-4">
+        <h2>Application Received!</h2>
+        <p>Thank you for applying to <strong>Acme Robotics Inc.</strong>. Your application has been submitted.</p>
+      </section>
+    </form>
+  </div>
+
+  <script>
+    function goPage(n) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.step-pill').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + n).classList.add('active');
+      const pill = document.getElementById('pill-' + n);
+      if (pill) pill.classList.add('active');
+      if (n === 3) {
+        const vals = {
+          Name: `${document.getElementById('first_name').value} ${document.getElementById('last_name').value}`,
+          Email: document.getElementById('email').value,
+          WorkAuth: document.getElementById('work_auth').value,
+          Salary: document.getElementById('salary').value,
+          PrimaryLang: document.getElementById('favorite_language').value,
+          Clearance: document.getElementById('security_clearance').value
+        };
+        document.getElementById('review-summary').innerHTML =
+          Object.entries(vals).map(([k, v]) => `<div><strong>${k}:</strong> ${v || '(empty)'}</div>`).join('');
+      }
+    }
+    function submitDemo() {
+      goPage(4);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agentic Job Search &amp; Application Portal</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>Agentic Job Portal</span>
+      <span class="chip blue">Local Ollama + MCP</span>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="search-tab">Job Search &amp; Apply</button>
+      <button class="tab-btn" data-tab="profile-tab">Personal Info JSON</button>
+      <button class="tab-btn" data-tab="settings-tab">Knobs &amp; MCP Config</button>
+      <button class="tab-btn" data-tab="history-tab">History</button>
+    </nav>
+
+    <div class="status-pill" id="ollama-status-pill" style="cursor:pointer;" title="Click to configure Ollama or OpenRouter API key">
+      <span class="dot" id="ollama-dot"></span>
+      <span id="ollama-status-text">Checking Ollama...</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: SEARCH & APPLY -->
+    <section class="tab-panel active" id="search-tab">
+      <div class="card" id="quick-openrouter-banner" style="display:none; border-color: var(--amber);">
+        <div class="row between" style="margin-bottom: 8px;">
+          <div>
+            <strong id="quick-or-banner-title">Local Ollama is not ready — Use OpenRouter right away (optional)</strong>
+            <div class="muted">Paste your OpenRouter API key below to activate it immediately, or pull/start a local Ollama model.</div>
+          </div>
+          <button class="btn btn-sm" id="dismiss-or-banner-btn" type="button">Dismiss</button>
+        </div>
+        <div class="row">
+          <input type="password" id="quick-or-key-input" placeholder="sk-or-v1-..." autocomplete="off" style="flex:1;" />
+          <button class="btn btn-primary" id="quick-or-save-btn" type="button">Save Key &amp; Activate OpenRouter</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row between" style="margin-bottom: 10px;">
+          <h2>1. Search LinkedIn Jobs (Keywords, Resume PDF/DOCX, or Both)</h2>
+          <span class="muted">Powered by LinkedIn Job Search MCP • Excludes Easy Apply by default</span>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-lbl" for="keywords-input">Job Keywords (optional if uploading resume)</label>
+            <input type="text" id="keywords-input" placeholder="e.g. Python Backend Engineer FastAPI" />
+          </div>
+          <div>
+            <label class="field-lbl" for="resume-file">Upload Resume (PDF, DOCX, TXT) — extracts skills &amp; keywords via Ollama</label>
+            <div class="row">
+              <input type="file" id="resume-file" accept=".pdf,.docx,.txt,.md" style="flex:1;" />
+              <button class="btn" id="extract-resume-btn" type="button">Extract Skills</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="resume-analysis-box" style="display:none; margin-top: 12px; padding: 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border);">
+          <div class="row between">
+            <strong>Resume Extracted Profile</strong>
+            <span class="chip green" id="resume-llm-badge">Ollama Extracted</span>
+          </div>
+          <div class="muted" style="margin: 6px 0;">
+            Roles: <span id="resume-roles"></span> | Combined Query: <code id="resume-query"></code>
+          </div>
+          <div id="resume-skills-chips" class="row"></div>
+        </div>
+
+        <div class="grid-3" style="margin-top: 14px;">
+          <div>
+            <label class="field-lbl" for="location-input">Location</label>
+            <input type="text" id="location-input" value="Remote" />
+          </div>
+          <div>
+            <label class="field-lbl" for="limit-input">Max Results</label>
+            <input type="number" id="limit-input" min="1" max="50" value="15" />
+          </div>
+          <div>
+            <label class="field-lbl" for="hours-select">Posted Within</label>
+            <select id="hours-select">
+              <option value="24">Last 24 hours</option>
+              <option value="168" selected>Last 7 days</option>
+              <option value="720">Last 30 days</option>
+              <option value="0">Any time</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row between" style="margin-top: 14px;">
+          <div class="row">
+            <label class="checkbox-row">
+              <input type="checkbox" id="exclude-easy-apply" checked />
+              <span>Exclude LinkedIn Easy Apply (External Career Portals Only)</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="remote-only" />
+              <span>Remote Only</span>
+            </label>
+          </div>
+          <button class="btn btn-primary" id="search-jobs-btn" type="button">Search LinkedIn Jobs</button>
+        </div>
+      </div>
+
+      <!-- Independent Smart Resume Autofill Card -->
+      <div class="card">
+        <div class="row between" style="margin-bottom: 8px;">
+          <div>
+            <h3>Smart Resume Autofill <span class="chip blue">Independent of LinkedIn Search</span></h3>
+            <div class="muted">Upload a resume specifically for answering varied portal questions. When enabled: Resume Retrieval → fallback to <code>personal_info.json</code> → prompt you &amp; save.</div>
+          </div>
+          <span class="chip" id="smart-resume-status-chip">No smart resume uploaded</span>
+        </div>
+        <div class="row between" style="margin-top: 8px;">
+          <div class="row" style="flex:1;">
+            <input type="file" id="smart-resume-file" accept=".pdf,.docx,.txt,.md" style="flex:1; max-width: 360px;" />
+            <button class="btn" id="upload-smart-resume-btn" type="button">Upload for Smart Fill</button>
+            <button class="btn btn-sm btn-danger" id="clear-smart-resume-btn" type="button" style="display:none;">Clear</button>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="smart-fill-toggle" />
+            <span>Enable Smart Fill from Resume</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Direct Career Portal URL / Demo Portal Tester -->
+      <div class="card">
+        <div class="row between">
+          <h3>Quick Launch: External Career Portal URL, Browser Login, or Demo</h3>
+          <div class="row">
+            <button class="btn btn-sm" id="browser-login-btn" type="button">One-Time Browser Login (Gmail &amp; LinkedIn)</button>
+            <button class="btn btn-sm" id="browser-login-done-btn" type="button" style="display:none; border-color: var(--green); color: #86efac;">Save &amp; Close Login Browser</button>
+            <button class="btn btn-sm" id="test-demo-btn" type="button">Test Agent on Built-in 3-Page Demo Portal</button>
+          </div>
+        </div>
+        <div class="row" style="margin-top: 8px;">
+          <input type="url" id="direct-url-input" placeholder="Paste any external career portal URL (Greenhouse, Lever, Workday, or http://127.0.0.1:8000/demo-portal)" style="flex:1;" />
+          <input type="text" id="direct-company-input" placeholder="Company" style="width:160px;" value="External Portal" />
+          <button class="btn btn-primary" id="direct-apply-btn" type="button">Apply with Agent</button>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div id="search-meta" class="muted" style="margin-bottom: 10px;"></div>
+      <div id="jobs-list"></div>
+    </section>
+
+    <!-- TAB 2: PERSONAL INFO JSON -->
+    <section class="tab-panel" id="profile-tab">
+      <div class="card">
+        <div class="row between">
+          <div>
+            <h2>Personal Information Profile (<code>data/personal_info.json</code>)</h2>
+            <p class="muted" style="margin: 2px 0 0;">Used by the semantic matching agent to autofill multi-page forms. Any missing fields answered during applications are automatically appended here.</p>
+          </div>
+          <button class="btn btn-sm" id="reload-profile-btn" type="button">Reload</button>
+        </div>
+
+        <div class="grid-3" style="margin-top: 14px; align-items: end;">
+          <div>
+            <label class="field-lbl" for="new-field-key">Field Key / Dot-Path (e.g. <code>custom_fields.relocate</code> or <code>desired_salary</code>)</label>
+            <input type="text" id="new-field-key" placeholder="custom_fields.favorite_language" />
+          </div>
+          <div>
+            <label class="field-lbl" for="new-field-val">Value</label>
+            <input type="text" id="new-field-val" placeholder="Python" />
+          </div>
+          <div>
+            <button class="btn btn-primary" id="add-field-btn" type="button" style="width:100%;">Add / Append to JSON</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row between" style="margin-bottom: 10px;">
+          <h3>Stored Profile Fields</h3>
+          <input type="text" id="profile-filter" placeholder="Filter fields..." style="width: 240px;" />
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="field-table">
+            <thead>
+              <tr>
+                <th>Key Path</th>
+                <th>Value</th>
+                <th style="width: 150px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="profile-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row between">
+          <h3>Raw <code>personal_info.json</code></h3>
+          <button class="btn btn-primary btn-sm" id="save-raw-profile-btn" type="button">Save Raw JSON</button>
+        </div>
+        <textarea id="raw-profile-json" rows="12" style="margin-top:10px; font-family: monospace; font-size: 0.84rem;"></textarea>
+      </div>
+    </section>
+
+    <!-- TAB 3: KNOBS & MCP CONFIG -->
+    <section class="tab-panel" id="settings-tab">
+      <div class="card">
+        <div class="row between">
+          <div>
+            <h2>Local LLM &amp; Hardware Knobs (8 GB RAM / 2 GB VRAM Tuned)</h2>
+            <p class="muted" style="margin: 2px 0 0;">All settings persist to <code>config.json</code>. Defaults (<code>qwen2.5:1.5b</code> + <code>num_ctx: 4096</code>) fit inside 2 GB VRAM.</p>
+          </div>
+          <button class="btn btn-primary" id="save-config-btn" type="button">Save All Knobs</button>
+        </div>
+
+        <h3 style="margin-top: 16px;">LLM Provider Selection</h3>
+        <div class="grid-3">
+          <div>
+            <label class="field-lbl" for="cfg-llm-provider">Active LLM Provider</label>
+            <select id="cfg-llm-provider">
+              <option value="ollama">Ollama (Local — 8 GB RAM / 2 GB VRAM)</option>
+              <option value="openrouter">OpenRouter (Cloud API Key)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-lbl" for="cfg-or-model">OpenRouter Model</label>
+            <input type="text" id="cfg-or-model" list="openrouter-models-list" placeholder="qwen/qwen3.8-flash" />
+            <datalist id="openrouter-models-list">
+              <option value="qwen/qwen3.8-flash"></option>
+              <option value="qwen/qwen3.5-9b"></option>
+              <option value="qwen/qwen4-35b-a3b"></option>
+              <option value="google/gemma-4-26b-a4b-it:free"></option>
+              <option value="nvidia/nemotron-3.5-lightning:free"></option>
+            </datalist>
+          </div>
+          <div>
+            <label class="field-lbl" for="cfg-or-max-tokens">OpenRouter Max Tokens</label>
+            <input type="number" id="cfg-or-max-tokens" min="128" max="8192" step="128" />
+          </div>
+        </div>
+
+        <div style="margin-top: 14px; padding: 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border);">
+          <div class="row between" style="margin-bottom: 8px;">
+            <div>
+              <strong>OpenRouter API Key (Stored Safely in gitignored <code>.secrets.json</code>)</strong>
+              <div class="muted" id="openrouter-key-status">Checking key status...</div>
+            </div>
+            <span class="chip blue" id="openrouter-masked-chip" style="display:none;"></span>
+          </div>
+          <div class="row">
+            <input type="password" id="openrouter-key-input" placeholder="sk-or-v1-..." autocomplete="off" style="flex:1;" />
+            <button class="btn btn-primary btn-sm" id="save-openrouter-key-btn" type="button">Save &amp; Activate OpenRouter</button>
+            <button class="btn btn-sm" id="test-openrouter-key-btn" type="button">Test Key</button>
+            <button class="btn btn-danger btn-sm" id="clear-openrouter-key-btn" type="button">Clear Key</button>
+          </div>
+        </div>
+
+        <h3 style="margin-top: 20px;">Ollama Model &amp; Context</h3>
+        <div class="grid-3">
+          <div>
+            <label class="field-lbl" for="cfg-ollama-url">Ollama Base URL</label>
+            <input type="text" id="cfg-ollama-url" />
+          </div>
+          <div>
+            <label class="field-lbl" for="cfg-ollama-model">Model (e.g. qwen2.5:1.5b, qwen3:1.7b, qwen2.5:3b)</label>
+            <input type="text" id="cfg-ollama-model" list="installed-models-list" />
+            <datalist id="installed-models-list"></datalist>
+          </div>
+          <div>
+            <label class="field-lbl" for="cfg-num-ctx">Context Size (<code>num_ctx</code>)</label>
+            <input type="number" id="cfg-num-ctx" min="1024" max="32768" step="512" />
+          </div>
+          <div>
+            <label class="field-lbl" for="cfg-temperature">Temperature</label>
+            <input type="number" id="cfg-temperature" min="0" max="1" step="0.05" />
+          </div>
+          <div>
+            <label class="field-lbl" for="cfg-num-predict">Max Output Tokens (<code>num_predict</code>)</label>
+            <input type="number" id="cfg-num-predict" min="128" max="4096" step="128" />
+          </div>
+          <div>
+            <label class="field-lbl" for="cfg-keep-alive">Keep Alive</label>
+            <input type="text" id="cfg-keep-alive" />
+          </div>
+        </div>
+
+        <h3 style="margin-top: 20px;">Playwright MCP &amp; Semantic Agent Knobs</h3>
+        <div class="grid-3">
+          <div>
+            <label class="field-lbl" for="cfg-max-pages">Max Form Pages</label>
+            <input type="number" id="cfg-max-pages" min="1" max="30" />
+          </div>
+          <div>
+            <label class="field-lbl" for="cfg-fields-batch">Fields Per LLM Batch</label>
+            <input type="number" id="cfg-fields-batch" min="1" max="25" />
+          </div>
+          <div>
+            <label class="field-lbl" for="cfg-confidence">Match Confidence Threshold (0–1)</label>
+            <input type="number" id="cfg-confidence" min="0" max="1" step="0.05" />
+          </div>
+          <div>
+            <label class="field-lbl" for="cfg-snap-chars">Max Snapshot Chars</label>
+            <input type="number" id="cfg-snap-chars" min="1500" max="24000" step="500" />
+          </div>
+          <div>
+            <label class="field-lbl" for="cfg-wait-sec">Page Transition Wait (sec)</label>
+            <input type="number" id="cfg-wait-sec" min="0.5" max="15" step="0.5" />
+          </div>
+          <div>
+            <label class="field-lbl" for="cfg-max-resume">Max Resume Chars</label>
+            <input type="number" id="cfg-max-resume" min="1000" max="16000" step="500" />
+          </div>
+        </div>
+
+        <div class="row" style="margin-top: 14px; gap: 18px;">
+          <label class="checkbox-row">
+            <input type="checkbox" id="cfg-headless" />
+            <span>Headless Browser (uncheck to watch Chromium live)</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="cfg-fast-alias" />
+            <span>Fast Deterministic Alias Pre-Match</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="cfg-semantic-nav" />
+            <span>Semantic LLM Navigation Fallback</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="cfg-auto-google-sso" />
+            <span>Auto-Click Continue with Google SSO</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="cfg-smart-fill" />
+            <span>Smart Fill from Uploaded Resume First</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="cfg-prompt-optional" />
+            <span>Prompt User for All Unmatched Fields</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="cfg-auto-advance" />
+            <span>Auto-Advance Multi-Page Next Buttons</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="cfg-pause-submit" />
+            <span>Require Human Approval Before Final Submit</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row between">
+          <div>
+            <h3>MCP Servers Configuration (<code>mcp_servers.json</code>)</h3>
+            <p class="muted" style="margin:2px 0 0;">Swap or customize LinkedIn MCP and Playwright MCP wrappers cleanly.</p>
+          </div>
+          <button class="btn btn-sm btn-primary" id="save-mcp-btn" type="button">Save MCP Config</button>
+        </div>
+        <textarea id="mcp-servers-json" rows="12" style="margin-top:10px; font-family: monospace; font-size: 0.84rem;"></textarea>
+      </div>
+    </section>
+
+    <!-- TAB 4: HISTORY -->
+    <section class="tab-panel" id="history-tab">
+      <div class="card">
+        <div class="row between">
+          <h2>Application History</h2>
+          <button class="btn btn-sm" id="reload-history-btn" type="button">Refresh</button>
+        </div>
+        <div id="history-list" style="margin-top: 12px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- LIVE AGENT DRAWER -->
+  <aside class="drawer" id="agent-drawer">
+    <div class="drawer-header">
+      <div>
+        <strong id="drawer-title">Agent Session</strong>
+        <div class="muted" id="drawer-sub">Initializing...</div>
+      </div>
+      <div class="row">
+        <a id="drawer-portal-link" href="#" target="_blank" rel="noopener" class="btn btn-sm">Open URL</a>
+        <button class="btn btn-sm" id="close-drawer-btn" type="button">Close</button>
+      </div>
+    </div>
+
+    <div class="drawer-body">
+      <div class="row between">
+        <span class="chip blue" id="drawer-status-chip">starting</span>
+        <span class="muted" id="drawer-page-label">Page 0</span>
+      </div>
+
+      <div class="spinner-bar active" id="drawer-spinner-bar">
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="drawer-spinner-text">Processing...</span>
+      </div>
+
+      <div class="log-box" id="agent-log"></div>
+
+      <!-- HITL 1: Missing / Unmatched Fields -->
+      <div class="hitl-box" id="hitl-fields-box" style="display:none;">
+        <strong id="hitl-fields-title">Missing Personal Details Needed</strong>
+        <p class="muted" id="hitl-fields-desc" style="margin: 4px 0 10px;">No match was found in <code>personal_info.json</code>. Enter values below — they will be saved to your JSON profile automatically for future applications.</p>
+        <div id="hitl-fields-form"></div>
+        <div class="row" style="justify-content: flex-end; margin-top: 10px;">
+          <button class="btn btn-danger" id="cancel-hitl-fields-btn" type="button" style="display:none;">Cancel Agent</button>
+          <button class="btn btn-primary" id="submit-hitl-fields-btn" type="button">Save to JSON &amp; Continue</button>
+        </div>
+      </div>
+
+      <!-- HITL 2: Final Submission Approval -->
+      <div class="approval-box" id="hitl-approval-box" style="display:none;">
+        <strong>Human Approval Required Before Final Submit</strong>
+        <p class="muted" style="margin: 4px 0 8px;">Review filled values below before the agent clicks Submit.</p>
+        <div id="approval-summary" style="max-height: 140px; overflow-y: auto; font-size: 0.82rem; margin-bottom: 8px;"></div>
+        <img id="approval-screenshot" class="screenshot-preview" style="display:none;" alt="Application page preview" />
+        <div class="row" style="justify-content: flex-end; margin-top: 10px;">
+          <button class="btn btn-danger" id="cancel-submit-btn" type="button">Cancel / Submit Manually</button>
+          <button class="btn btn-green" id="approve-submit-btn" type="button">Approve &amp; Submit</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

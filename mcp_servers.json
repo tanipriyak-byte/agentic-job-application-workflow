@@ -1,0 +1,29 @@
+{
+  "mcpServers": {
+    "linkedin": {
+      "enabled": true,
+      "command": ".venv/Scripts/python.exe",
+      "args": [
+        "mcp_servers/linkedin_mcp.py"
+      ],
+      "env": {},
+      "timeout_seconds": 45,
+      "description": "Local LinkedIn Job Search MCP server (guest API + external career portal URL resolver). Swap command/args to use any external LinkedIn MCP."
+    },
+    "playwright": {
+      "enabled": true,
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@latest",
+        "--browser",
+        "chrome",
+        "--user-data-dir",
+        "data/playwright_profile"
+      ],
+      "env": {},
+      "timeout_seconds": 60,
+      "description": "Official Microsoft Playwright MCP server (@playwright/mcp) using Chrome with persistent on-disk profile (data/playwright_profile) so Gmail/LinkedIn/ATS cookies stay saved."
+    }
+  }
+}
