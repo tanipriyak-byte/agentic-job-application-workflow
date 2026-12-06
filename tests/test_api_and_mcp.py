@@ -16,7 +16,7 @@ from app.apply_agent import (
 )
 from app.config_manager import load_mcp_servers
 from app.main import app
-from app.mcp_wrapper import MCPConnection, _find_matching_option_ref, _resolve_command
+from app.mcp_wrapper import MCPConnection, _find_matching_option_ref, _resolve_command, _resolve_windows_browser
 from app.snapshot_parser import FormField, _classify_button, parse_playwright_snapshot
 from mcp_servers.linkedin_mcp import _parse_job_posting_html, unwrap_linkedin_redirect
 
@@ -306,3 +306,16 @@ def test_resolve_command_uses_active_python_for_default_aliases():
 
     npx_cmd, _ = _resolve_command("npx", ["-y", "@playwright/mcp@latest"])
     assert "npx" in npx_cmd.lower()
+
+
+def test_resolve_windows_browser_falls_back_to_msedge(monkeypatch):
+    import app.mcp_wrapper as mw
+
+    monkeypatch.setattr(mw.os, "name", "nt")
+    monkeypatch.setattr(
+        mw,
+        "_has_windows_browser",
+        lambda paths: any("msedge.exe" in str(p).lower() for p in paths),
+    )
+    out = _resolve_windows_browser(["-y", "@playwright/mcp@latest", "--browser", "chrome"])
+    assert out == ["-y", "@playwright/mcp@latest", "--browser", "msedge"]

@@ -45,22 +45,19 @@ To keep small models fast and accurate inside a 4,096-token context window:
 ## Quick Start (Windows)
 
 ### 1. Prerequisites
-- **Python 3.11+** (tested on Python 3.15)
-- **Node.js 18+** (for `npx @playwright/mcp@latest`)
-- **Ollama** installed and running (`http://127.0.0.1:11434`):
+- **Google Chrome** or **Microsoft Edge** installed (Windows 10/11 includes Edge by default).
+- **Python 3.11+** and **Node.js 18+** are auto-provisioned by `start.ps1` if not already installed.
+- **LLM**: Either an **OpenRouter API key** (enter directly in the portal UI) or **Ollama** installed and running (`http://127.0.0.1:11434`):
   ```powershell
   ollama pull qwen2.5:1.5b
   ```
 
 ### 2. Run the Portal
+Double-click **`Launch-Portal.bat`** (recommended — opens in standalone desktop app-window mode with zero terminal setup), or run from PowerShell:
 ```powershell
 .\start.ps1
 ```
-Or manually:
-```powershell
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
-Open `http://127.0.0.1:8000` in your browser.
+The launcher waits until the server is ready and opens `http://127.0.0.1:8000` automatically.
 
 ---
 

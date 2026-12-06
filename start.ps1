@@ -1,6 +1,8 @@
 param(
     [switch]$SetupOnly,
-    [switch]$NoBrowser
+    [switch]$NoBrowser,
+    [switch]$AppWindow,
+    [switch]$NoReload
 )
 
 $ErrorActionPreference = "Stop"
@@ -509,19 +511,69 @@ $hostAddr = if ($cfg.server -and $cfg.server.host) { $cfg.server.host } else { "
 $port = if ($cfg.server -and $cfg.server.port) { $cfg.server.port } else { 8000 }
 $browserHost = if ($hostAddr -in @("0.0.0.0", "::")) { "127.0.0.1" } else { $hostAddr }
 
+$portalUrl = "http://${browserHost}:${port}"
 Write-Host "Starting portal at http://${hostAddr}:${port} ..." -ForegroundColor Cyan
+
+$browserJob = $null
 if (-not $NoBrowser) {
-    try {
-        if ($IsLinux) {
-            Start-Process "xdg-open" -ArgumentList "http://${browserHost}:${port}" | Out-Null
-        } elseif ($IsMacOS) {
-            Start-Process "open" -ArgumentList "http://${browserHost}:${port}" | Out-Null
-        } else {
-            Start-Process "http://${browserHost}:${port}"
+    $browserJob = Start-Job -ScriptBlock {
+        param($TargetHost, $TargetPort, $TargetUrl, $UseAppWindow, $IsWin, $IsMac, $IsLin)
+        $ready = $false
+        for ($i = 0; $i -lt 150; $i++) {
+            $client = $null
+            try {
+                $client = New-Object System.Net.Sockets.TcpClient
+                $async = $client.BeginConnect($TargetHost, [int]$TargetPort, $null, $null)
+                if ($async.AsyncWaitHandle.WaitOne(200, $false) -and $client.Connected) {
+                    $client.EndConnect($async)
+                    $ready = $true
+                    break
+                }
+            } catch {
+            } finally {
+                if ($client) { $client.Dispose() }
+            }
+            Start-Sleep -Milliseconds 200
         }
-    } catch {
-        # Non-fatal in headless sessions
-    }
+        if (-not $ready) { return }
+
+        try {
+            if ($IsLin) {
+                Start-Process "xdg-open" -ArgumentList $TargetUrl | Out-Null
+            } elseif ($IsMac) {
+                Start-Process "open" -ArgumentList $TargetUrl | Out-Null
+            } elseif ($UseAppWindow -and $IsWin) {
+                $appBrowsers = @(
+                    (Join-Path $env:ProgramFiles "Google\Chrome\Application\chrome.exe"),
+                    (Join-Path ${env:ProgramFiles(x86)} "Google\Chrome\Application\chrome.exe"),
+                    (Join-Path $env:LOCALAPPDATA "Google\Chrome\Application\chrome.exe"),
+                    (Join-Path ${env:ProgramFiles(x86)} "Microsoft\Edge\Application\msedge.exe"),
+                    (Join-Path $env:ProgramFiles "Microsoft\Edge\Application\msedge.exe")
+                )
+                $exe = $appBrowsers | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+                if ($exe) {
+                    Start-Process -FilePath $exe -ArgumentList "--app=$TargetUrl" | Out-Null
+                } else {
+                    Start-Process $TargetUrl | Out-Null
+                }
+            } else {
+                Start-Process $TargetUrl | Out-Null
+            }
+        } catch {
+            # Non-fatal in headless sessions
+        }
+    } -ArgumentList $browserHost, $port, $portalUrl, [bool]$AppWindow, ($env:OS -eq "Windows_NT"), [bool]$IsMacOS, [bool]$IsLinux
 }
 
-& $venvPython -m uvicorn app.main:app --host $hostAddr --port $port --reload --reload-dir app --reload-dir mcp_servers
+try {
+    if ($NoReload) {
+        & $venvPython -m uvicorn app.main:app --host $hostAddr --port $port
+    } else {
+        & $venvPython -m uvicorn app.main:app --host $hostAddr --port $port --reload --reload-dir app --reload-dir mcp_servers
+    }
+} finally {
+    if ($browserJob) {
+        Stop-Job $browserJob -ErrorAction SilentlyContinue
+        Remove-Job $browserJob -Force -ErrorAction SilentlyContinue
+    }
+}

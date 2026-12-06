@@ -172,6 +172,33 @@ class LinkedInMCPClient:
                 return {"error": raw_text}
 
 
+def _has_windows_browser(candidates: tuple[Path, ...]) -> bool:
+    return any(p.exists() for p in candidates if str(p))
+
+
+def _resolve_windows_browser(args: list[str]) -> list[str]:
+    """Fall back from chrome to msedge on Windows when Chrome is not installed."""
+    if os.name != "nt":
+        return args
+    resolved = list(args)
+    for i, arg in enumerate(resolved[:-1]):
+        if arg == "--browser" and resolved[i + 1].lower() == "chrome":
+            chrome_paths = (
+                Path(os.environ.get("ProgramFiles", "")) / "Google/Chrome/Application/chrome.exe",
+                Path(os.environ.get("ProgramFiles(x86)", "")) / "Google/Chrome/Application/chrome.exe",
+                Path(os.environ.get("LOCALAPPDATA", "")) / "Google/Chrome/Application/chrome.exe",
+            )
+            if not _has_windows_browser(chrome_paths):
+                edge_paths = (
+                    Path(os.environ.get("ProgramFiles(x86)", "")) / "Microsoft/Edge/Application/msedge.exe",
+                    Path(os.environ.get("ProgramFiles", "")) / "Microsoft/Edge/Application/msedge.exe",
+                )
+                if _has_windows_browser(edge_paths):
+                    resolved[i + 1] = "msedge"
+            break
+    return resolved
+
+
 class PlaywrightMCPClient:
     """Persistent MCP client wrapper for @playwright/mcp during an application session."""
 
@@ -179,7 +206,8 @@ class PlaywrightMCPClient:
         servers = load_mcp_servers().mcpServers
         if "playwright" not in servers or not servers["playwright"].enabled:
             raise RuntimeError("Playwright MCP server is missing or disabled in mcp_servers.json.")
-        self.entry = servers["playwright"]
+        raw_entry = servers["playwright"]
+        self.entry = raw_entry.model_copy(update={"args": _resolve_windows_browser(list(raw_entry.args))})
         extra_args: list[str] = []
         if headless and "--headless" not in self.entry.args:
             extra_args.append("--headless")

@@ -93,7 +93,12 @@
         txt.textContent = orInfo.has_key
           ? `OpenRouter: ${hw.active_model}`
           : `OpenRouter: Missing API Key`;
-        if (banner) banner.style.display = "none";
+        if (orInfo.has_key) {
+          if (banner) banner.style.display = "none";
+        } else {
+          if (bannerTitle) bannerTitle.textContent = "OpenRouter is selected — Enter your OpenRouter API key below to start (or switch to Ollama in Knobs & MCP Config)";
+          if (banner && !bannerDismissed) banner.style.display = "block";
+        }
       } else if (ol.connected && ol.model_installed) {
         dot.className = "dot ok";
         txt.textContent = `Ollama: ${hw.active_model} | ctx ${hw.num_ctx}`;
