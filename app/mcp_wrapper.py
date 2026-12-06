@@ -30,6 +30,12 @@ _DEFAULT_PYTHON_COMMANDS = {
 
 def _resolve_command(command: str, args: list[str]) -> tuple[str, list[str]]:
     """Resolve relative executable/script paths inside the project workspace."""
+    # In a frozen executable, dispatch bundled MCP scripts via the exe itself
+    if getattr(sys, "frozen", False) and any(
+        a.replace("\\", "/").endswith("mcp_servers/linkedin_mcp.py") for a in args
+    ):
+        return sys.executable, ["--mcp-linkedin"]
+
     normalized = command.replace("\\", "/").removeprefix("./").lower()
     if normalized in _DEFAULT_PYTHON_COMMANDS:
         command = sys.executable
@@ -47,6 +53,8 @@ def _resolve_command(command: str, args: list[str]) -> tuple[str, list[str]]:
             command = resolved_npx
         else:
             for base_dir in (
+                str(BASE_DIR / "nodejs"),
+                os.path.join(os.environ.get("LOCALAPPDATA", ""), "AgenticJobPortal", "nodejs"),
                 os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "nodejs"),
                 os.path.join(os.environ.get("ProgramFiles", ""), "nodejs"),
                 os.path.join(os.environ.get("ProgramFiles(x86)", ""), "nodejs"),

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agentic Job Search &amp; Application Portal — Windows App Download</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #13203d 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 48px 20px 72px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      color: #93c5fd;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    h1 {
+      font-size: clamp(2rem, 4vw, 2.9rem);
+      line-height: 1.15;
+      margin: 16px 0 12px;
+    }
+    .subtitle {
+      font-size: 1.08rem;
+      color: var(--muted);
+      max-width: 720px;
+      margin-bottom: 28px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 10px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--card);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); background: #1e293b; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin: 24px 0 36px;
+    }
+    .card {
+      background: rgba(17, 24, 39, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 1.05rem; }
+    .card p, .card li { color: var(--muted); font-size: 0.94rem; }
+    ol { padding-left: 20px; margin: 10px 0 0; }
+    li + li { margin-top: 8px; }
+    code {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.88em;
+      color: #bfdbfe;
+    }
+    .note {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+    footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    footer a { color: #93c5fd; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <span class="badge">Local AI + MCP + Live Browser Automation</span>
+    <h1>Agentic Job Search &amp; Application Portal</h1>
+    <p class="subtitle">
+      Search LinkedIn jobs via MCP (filtering out Easy Apply), semantically autofill multi-page external career portals in a live visible Chrome or Edge browser via Playwright MCP, and stay in control with 2-step Human-in-the-Loop approval.
+    </p>
+
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://github.com/tanipriyak-byte/agentic-job-application-workflow/releases/latest/download/AgenticJobPortal.exe">
+        Download Windows App (.exe)
+      </a>
+      <a class="btn" href="./demo_portal.html">
+        Preview 3-Page Demo ATS Form
+      </a>
+      <a class="btn" href="https://github.com/tanipriyak-byte/agentic-job-application-workflow" target="_blank" rel="noopener">
+        View Source on GitHub
+      </a>
+    </div>
+
+    <div class="card">
+      <h3>Quick Start (Zero Setup — Windows 10/11)</h3>
+      <ol>
+        <li>Click <strong>Download Windows App (.exe)</strong> above to download <code>AgenticJobPortal.exe</code>.</li>
+        <li>Double-click <code>AgenticJobPortal.exe</code>. <em>(If Windows SmartScreen warns about an unsigned executable, click <strong>More info → Run anyway</strong>.)</em></li>
+        <li>The app starts locally and opens the portal window automatically (on first launch, portable Node.js &amp; <code>@playwright/mcp</code> are cached automatically if needed).</li>
+        <li>Enter your <strong>OpenRouter API key</strong> in the portal (or point it to local <strong>Ollama</strong>), search a job role, click <strong>Apply</strong>, fill any prompted missing details, and click <strong>Approve &amp; Submit</strong>.</li>
+      </ol>
+      <div class="note">
+        <strong>Privacy &amp; Persistence:</strong> Your API keys (<code>.secrets.json</code>), profile (<code>data/personal_info.json</code>), and browser login session stay locally in <code>%LOCALAPPDATA%\AgenticJobPortal</code> on your own machine.
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>1. LinkedIn Job Search MCP</h3>
+        <p>Queries LinkedIn via a dedicated stdio MCP server, excludes Easy Apply postings by default, and resolves external ATS career portal URLs (Greenhouse, Lever, Workday, etc.).</p>
+      </div>
+      <div class="card">
+        <h3>2. Visible Playwright Browser</h3>
+        <p>Automates your real desktop Chrome or Microsoft Edge window with persistent login cookies so you can watch form filling live and complete any CAPTCHA or SSO gate.</p>
+      </div>
+      <div class="card">
+        <h3>3. Smart Resume + 2-Pause HITL</h3>
+        <p>Answers varied portal questions via BM25 resume retrieval + profile JSON fallback, pauses only for missing details (saving them for next time) and final submission approval.</p>
+      </div>
+    </div>
+
+    <footer>
+      <span>Built with FastAPI, MCP, Playwright MCP, OpenRouter &amp; Ollama</span>
+      <a href="https://github.com/tanipriyak-byte/agentic-job-application-workflow/releases" target="_blank" rel="noopener">All Releases</a>
+    </footer>
+  </main>
+</body>
+</html>

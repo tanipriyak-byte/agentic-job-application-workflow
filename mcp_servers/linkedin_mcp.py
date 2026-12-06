@@ -359,7 +359,8 @@ async def resolve_external_apply_url(linkedin_job_url: str) -> str:
     return await get_linkedin_job_details(m.group(1))
 
 
-if __name__ == "__main__":
+def run_stdio() -> None:
+    """Run the LinkedIn MCP server over stdio."""
     import io
     import sys
 
@@ -388,3 +389,7 @@ if __name__ == "__main__":
         anyio.run(_run_stdio_explicit)
     else:
         mcp.run(transport="stdio")
+
+
+if __name__ == "__main__":
+    run_stdio()

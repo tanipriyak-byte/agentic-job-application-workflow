@@ -18,6 +18,8 @@ from app.apply_agent import ApplicationManager
 from app.config_manager import (
     BASE_DIR,
     MCPServersConfig,
+    RESOURCE_DIR,
+    ensure_runtime_files,
     load_config,
     load_mcp_servers,
     resolve_project_path,
@@ -47,7 +49,8 @@ from app.secrets_manager import (
     set_openrouter_api_key,
 )
 
-STATIC_DIR = BASE_DIR / "static"
+ensure_runtime_files()
+STATIC_DIR = RESOURCE_DIR / "static"
 
 app = FastAPI(title="Agentic Job Search & Application Portal", version="1.0.0")
 app.add_middleware(

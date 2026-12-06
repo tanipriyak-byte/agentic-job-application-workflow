@@ -3,14 +3,41 @@
 from __future__ import annotations
 
 import json
+import os
+import shutil
+import sys
 from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel, Field
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+IS_FROZEN = bool(getattr(sys, "frozen", False))
+RESOURCE_DIR = (
+    Path(getattr(sys, "_MEIPASS")).resolve()
+    if IS_FROZEN and hasattr(sys, "_MEIPASS")
+    else Path(__file__).resolve().parent.parent
+)
+BASE_DIR = (
+    (Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "AgenticJobPortal").resolve()
+    if IS_FROZEN
+    else Path(__file__).resolve().parent.parent
+)
 CONFIG_PATH = BASE_DIR / "config.json"
 MCP_SERVERS_PATH = BASE_DIR / "mcp_servers.json"
+
+
+def ensure_runtime_files() -> None:
+    """Seed writable config and profile data from bundled resources when running frozen."""
+    if not IS_FROZEN:
+        return
+    BASE_DIR.mkdir(parents=True, exist_ok=True)
+    (BASE_DIR / "data").mkdir(parents=True, exist_ok=True)
+    for rel in ("config.json", "mcp_servers.json", "data/personal_info.json"):
+        dest = BASE_DIR / rel
+        src = RESOURCE_DIR / rel
+        if not dest.exists() and src.exists():
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dest)
 
 
 class LLMConfig(BaseModel):

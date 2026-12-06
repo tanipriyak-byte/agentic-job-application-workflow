@@ -319,3 +319,10 @@ def test_resolve_windows_browser_falls_back_to_msedge(monkeypatch):
     )
     out = _resolve_windows_browser(["-y", "@playwright/mcp@latest", "--browser", "chrome"])
     assert out == ["-y", "@playwright/mcp@latest", "--browser", "msedge"]
+
+
+def test_resolve_command_frozen_dispatches_linkedin_mcp(monkeypatch):
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    cmd, args = _resolve_command(".venv/Scripts/python.exe", ["mcp_servers/linkedin_mcp.py"])
+    assert cmd == sys.executable
+    assert args == ["--mcp-linkedin"]

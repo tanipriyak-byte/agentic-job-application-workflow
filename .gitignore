@@ -9,3 +9,5 @@ data/applications_log.json
 data/smart_resume.json
 data/playwright_profile/
 .playwright-mcp/
+build/
+dist/
