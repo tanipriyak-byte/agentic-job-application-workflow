@@ -1,6 +1,12 @@
 # Agentic Job Search & Application Portal
 
-End-to-end local **Agentic Job Search & Application Portal** powered by **Ollama** (local LLMs like Qwen), **LinkedIn Job Search MCP**, and **Microsoft Playwright MCP (`@playwright/mcp`)**, tuned specifically for **8 GB RAM / 2 GB VRAM** systems.
+> [!IMPORTANT]
+> **Project Portal & Windows App Download:** **https://tanipriyak-byte.github.io/agentic-job-application-workflow/**
+>
+> - **Download Standalone Windows App (`.exe`)**: [AgenticJobPortal.exe](https://github.com/tanipriyak-byte/agentic-job-application-workflow/releases/latest/download/AgenticJobPortal.exe)
+> - **Live 3-Page Demo ATS Preview**: [Interactive Demo Form](https://tanipriyak-byte.github.io/agentic-job-application-workflow/demo_portal.html)
+
+End-to-end local **Agentic Job Search & Application Portal** powered by **OpenRouter / Ollama**, **LinkedIn Job Search MCP**, and **Microsoft Playwright MCP (`@playwright/mcp`)**, tuned specifically for **8 GB RAM / 2 GB VRAM** systems.
 
 ---
 
